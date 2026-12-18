@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taskboard | Task Management</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" th:href="@{/}"><span class="brand-mark">T</span><span>Taskboard</span></a>
+  <nav><a class="nav-link active" th:href="@{/}">Dashboard</a><a class="nav-link" th:href="@{/tasks/new}">Create task</a></nav>
+  <span class="top-note">MCA Mini Project</span>
+</header>
+<main class="container">
+  <section class="page-heading">
+    <div><p class="eyebrow">WORKSPACE OVERVIEW</p><h1>Good work starts with a clear plan.</h1>
+      <p class="muted">Organise your tasks, track progress and stay focused.</p></div>
+    <a class="button primary" th:href="@{/tasks/new}"><span>＋</span> New task</a>
+  </section>
+  <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
+  <section class="stats-grid">
+    <article class="stat-card"><span class="stat-label">Total tasks</span><strong th:text="${totalTasks}">0</strong><span class="stat-foot">All tasks in workspace</span></article>
+    <article class="stat-card"><span class="stat-label">Pending</span><strong th:text="${pendingTasks}">0</strong><span class="stat-foot">Waiting to be started</span></article>
+    <article class="stat-card"><span class="stat-label">In progress</span><strong th:text="${inProgressTasks}">0</strong><span class="stat-foot">Currently being worked on</span></article>
+    <article class="stat-card"><span class="stat-label">Completed</span><strong th:text="${completedTasks}">0</strong><span class="stat-foot">Successfully finished</span></article>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Your tasks</h2><p class="muted small">A clear view of everything on your list.</p></div>
+      <form class="filters" method="get" th:action="@{/}">
+        <select name="status" aria-label="Filter by status"><option value="">All statuses</option>
+          <option th:each="s : ${statuses}" th:value="${s}" th:text="${#strings.replace(s.name(),'_',' ')}" th:selected="${selectedStatus == s}"></option>
+        </select>
+        <select name="priority" aria-label="Filter by priority"><option value="">All priorities</option>
+          <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}" th:selected="${selectedPriority == p}"></option>
+        </select>
+        <button class="button secondary" type="submit">Filter</button><a class="clear-link" th:href="@{/}">Clear</a>
+      </form>
+    </div>
+    <div class="table-wrap" th:if="${!#lists.isEmpty(tasks)}">
+      <table><thead><tr><th>Task</th><th>Priority</th><th>Due date</th><th>Status</th><th class="right">Actions</th></tr></thead>
+        <tbody><tr th:each="task : ${tasks}">
+          <td class="task-cell"><strong th:text="${task.title}">Task title</strong><span th:text="${task.description}" class="task-description">Description</span></td>
+          <td><span class="pill" th:classappend="${' priority-' + #strings.toLowerCase(task.priority.name())}" th:text="${task.priority}">MEDIUM</span></td>
+          <td><span th:if="${task.dueDate != null}" th:text="${#temporals.format(task.dueDate,'dd MMM yyyy')}">Date</span><span th:if="${task.dueDate == null}" class="muted">No due date</span><span class="overdue" th:if="${task.overdue}">Overdue</span></td>
+          <td><form th:action="@{/tasks/{id}/status(id=${task.id})}" method="post" class="status-form">
+            <select name="status" aria-label="Change task status" onchange="this.form.submit()">
+              <option th:each="s : ${statuses}" th:value="${s}" th:text="${#strings.replace(s.name(),'_',' ')}" th:selected="${task.status == s}"></option>
+            </select></form></td>
+          <td class="right actions"><a class="text-action" th:href="@{/tasks/{id}/edit(id=${task.id})}">Edit</a>
+            <form th:action="@{/tasks/{id}/delete(id=${task.id})}" method="post" onsubmit="return confirm('Delete this task?');"><button class="delete-action" type="submit">Delete</button></form></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="empty-state" th:if="${#lists.isEmpty(tasks)}"><div class="empty-icon">✓</div><h3>No tasks found</h3><p class="muted">Create a task or change the selected filters.</p><a class="button primary" th:href="@{/tasks/new}">Create your first task</a></div>
+  </section>
+  <footer class="footer">Taskboard · Java Spring Boot · Thymeleaf · JPA</footer>
+</main>
+</body></html>

@@ -1,0 +1,35 @@
+databases:
+  - name: taskboard-db
+    databaseName: taskboard
+    user: taskboard_user
+    plan: free
+
+services:
+  - type: web
+    name: taskboard-mca
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase:
+          name: taskboard-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: taskboard-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: taskboard-db
+          property: database
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: taskboard-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: taskboard-db
+          property: password

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${pageTitle} + ' | Taskboard'">Task form</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<header class="topbar"><a class="brand" th:href="@{/}"><span class="brand-mark">T</span><span>Taskboard</span></a>
+<nav><a class="nav-link" th:href="@{/}">Dashboard</a><a class="nav-link active" th:href="@{/tasks/new}">Create task</a></nav><span class="top-note">MCA Mini Project</span></header>
+<main class="container narrow">
+  <a class="back-link" th:href="@{/}">← Back to dashboard</a>
+  <section class="form-panel">
+    <p class="eyebrow">TASK DETAILS</p><h1 th:text="${pageTitle}">Create task</h1><p class="muted">Add the details below to keep your work organised.</p>
+    <form th:object="${task}" th:action="${task.id == null} ? @{/tasks} : @{/tasks/{id}(id=${task.id})}" method="post" class="task-form">
+      <div class="field"><label for="title">Task title <span>*</span></label><input id="title" type="text" th:field="*{title}" maxlength="100" placeholder="e.g. Complete project documentation" required>
+        <small class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></small></div>
+      <div class="field"><label for="description">Description</label><textarea id="description" th:field="*{description}" rows="4" maxlength="1000" placeholder="Add a few details about this task..."></textarea>
+        <small class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></small></div>
+      <div class="form-row">
+        <div class="field"><label for="priority">Priority</label><select id="priority" th:field="*{priority}"><option th:each="p : ${priorities}" th:value="${p}" th:text="${p}"></option></select></div>
+        <div class="field"><label for="status">Status</label><select id="status" th:field="*{status}"><option th:each="s : ${statuses}" th:value="${s}" th:text="${#strings.replace(s.name(),'_',' ')}"></option></select></div>
+      </div>
+      <div class="field"><label for="dueDate">Due date</label><input id="dueDate" type="date" th:field="*{dueDate}"></div>
+      <div class="form-actions"><a class="button secondary" th:href="@{/}">Cancel</a><button class="button primary" type="submit">Save task</button></div>
+    </form>
+  </section>
+</main>
+</body></html>
